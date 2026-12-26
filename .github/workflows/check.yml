@@ -1,0 +1,46 @@
+name: Independent check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      # A locale with decimal commas, to catch culture-dependent output.
+      LC_ALL: de_DE.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: The known defect must be rejected for the right reason
+        run: |
+          set +e
+          dotnet run --project factory -- check --source controls/drift --label ci-defect
+          code=$?
+          set -e
+          test "$code" -eq 1
+          jq -e '.verdict == "REJECTED"
+            and .stages[-1].name == "acceptance tests"
+            and any(.stages[-1].failures[]; .id == "H01" and (.actual | startswith("exit 0")))' runs/*-ci-defect/report.json
+
+      - name: The current product must be accepted
+        run: dotnet run --project factory -- check --label ci-product
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: factory-reports
+          path: runs/*-ci-*/

@@ -2,7 +2,7 @@
 
 - **Version:** 1 (approved by the repository owner on 2026-12-26)
 - **Decision owner:** repository owner
-- **Base commit:** filled in when the tests are committed, before the first agent run
+- **Base commit:** recorded in every factory report
 
 ## Result
 
@@ -67,7 +67,7 @@ Currencies, weekly or custom periods, cancellations, free trials, price changes,
 | R1 to R6 hold on unseen data | hidden acceptance tests | pass count in the report |
 | Protected files are unchanged | controller | file hashes in the report |
 
-Exact commands are added in step 4, together with the controller.
+Command for all four: `dotnet run --project factory -- check`. Reports are saved in `runs/`.
 
 **Known defect for the control run:** the next date is calculated from the previous renewal instead of `start`, so a subscription started on the 31st stays on the 28th after February. Hidden tests must reject it because of the wrong date, not because of a crash.
 
