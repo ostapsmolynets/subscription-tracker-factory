@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 2 | Картку змінено після погодження, контролер відмовив із кодом 2. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/safety-stops.md
+- 1.2 | 1 | Кожне правило R1–R6 має тести з полем rule. Відсутність тесту для правила автоматично не блокується. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/tests/acceptance/cases.json
+- 1.3 | 0 | У проєкті один тип змін, глибина плану від ризику не залежить
+- 2.1 | 2 | GitHub Actions відтворює обидві перевірки з чистої копії та відхиляє відому помилку. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/.github/workflows/check.yml
+- 2.2 | 1 | Агент одержує лише картку, публічні тести й код продукту. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/factory/AgentRun.cs
+- 2.3 | 1 | Звіти та версії коду зберігаються у файлах, але перерваний запуск не відновлюється. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/runs/20261226-220109-agent/summary.json
+- 2.4 | 1 | Рев’юер у новій сесії не бачив пояснень автора. Запуск ручний, контролер цього не вимагає. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/reviews/drift.md
+- 3.1 | 1 | Вердикт визначає лише контролер, текст агента тільки записується. Хибне «done» окремо не випробувано. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/factory/AgentRun.cs
+- 3.2 | 2 | Зміна файла проєкту зупинила перевірку на першому етапі, збірка й тести не стартували. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/safety-stops.md
+- 3.3 | 1 | Ручну зупинку STOP перевірено. Ліміти 2 спроби, 10 хв і $2 є в коді, але не спрацьовували. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/safety-stops.md
+- 4.1 | 2 | Точне порівняння виводу й коду завершення відхилило 28 березня замість 31. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/runs/20261226-220250-defect/report.json
+- 4.2 | 2 | Агенту заблоковано читання прихованих тестів і запис у репозиторій. На повторі він бачить лише кількість, але повтору ще не було. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/isolation-probe.md
+- 4.3 | 0 | Окремої відмови через вилучений звіт немає
+- 4.4 | 2 | Незалежний рев’юер знайшов внесену помилку, навів рядок, вхід і хибний результат. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/reviews/drift.md
+- 4.5 | 2 | Помилка проходить публічні тести 5/5, її ловлять приховані 19/22. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/runs/20261226-220250-defect/report.json
+- 4.6 | 0 | Агент не може запускати код. Це свідоме обмеження
+- 4.7 | 0 | Немає перевірок супроводжуваності, крім заборони попереджень компілятора
+- 5.1 | 1 | Агент не має мережі, shell і приватних даних, усі приклади вигадані. Відмову мережі окремо не випробувано. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/factory/AgentRun.cs
+- 5.2 | 1 | Доступ до контрольного файла заблоковано. Мережу обмежено набором інструментів, а не ОС. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/isolation-probe.md
+- 5.3 | 1 | Агент не комітить і не випускає код, рішення за людиною. Дозвіл на реліз для конкретного SHA не реалізовано. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/factory/Checker.cs
+- 5.4 | 1 | Незакомічені зміни тестів, фабрики чи CI зупиняють запуск, actions закріплено за SHA. Окремого рев’ю немає. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/evidence/safety-stops.md
+- 6.1 | 1 | Звіт має ID версій, час, етапи та статуси без секретів. Роль рев’юера в ньому не записано. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/runs/20261226-220257-product/report.json
+- 6.2 | 1 | За SUB-01 можна вручну знайти код, тести, рев’ю та вердикт. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/docs/proof-pack.md
+- 6.3 | 1 | Вартість усіх спроб агента підсумовує контролер, рев’ю додано вручну. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/docs/proof-pack.md
+- 6.4 | 0 | Немає dashboard
+- 7.1 | 0 | Рівні автономії не визначено
+- 7.2 | 0 | Відкат описано, але не відрепетировано
+- 7.3 | 0 | Нестабільність CI не вимірювали
+- 8.1 | 0 | Межі черги рев’ю немає
+- 8.2 | 0 | Інший інженер зміну ще не пояснював
+- 8.3 | 0 | Відповідальних за обмеження окремо не призначено
+- 9.1 | 0 | Зміни фабрики на фіксованому наборі задач не випробувано
+- 9.2 | 1 | Відома помилка стала постійною перевіркою в CI, але вона внесена навмисно, а не повторювана. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/.github/workflows/check.yml
+- 9.3 | 1 | Публічні тести 5/5 показують, що без прихованих помилку було б пропущено. Окремого запуску з вимкненим етапом немає. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/runs/20261226-220250-defect/report.json
+- 9.4 | 1 | Тести описано в JSON як вхід і точний вихід програми, без прив’язки до C#. Другого адаптера немає. https://github.com/ostapsmolynets/subscription-tracker-factory/blob/main/tests/acceptance/cases.json

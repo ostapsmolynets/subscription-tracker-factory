@@ -1,0 +1,5 @@
+[
+  { "name": "Netflix", "price": 10.00, "period": "monthly", "start": "2026-01-31" },
+  { "name": "Music", "price": 5.99, "period": "monthly", "start": "2025-11-12" },
+  { "name": "Domain", "price": 12.00, "period": "yearly", "start": "2024-03-05" }
+]

@@ -2,21 +2,23 @@
 
 Homework for the Fwdays course [Developing Software Factories](https://koldovsky.github.io/2026-crash-course-software-factories/).
 
-**Status:** in progress. The tests, factory and known-defect control are ready. The agent has not written the product yet, so the CI check on it fails for now.
+**Status:** the agent wrote the product on its first attempt and the checker accepted it. The known defect is rejected by the same checker. Human acceptance is pending.
 
 ## The product
 
 A small .NET console app. You list your subscriptions in a JSON file, and it shows what renews in the next 30 days and the total cost.
 
-Planned usage:
+Try it:
 
 ```
-subs upcoming --file subs.json --today 2026-02-01
+dotnet run --project src/Subs -- upcoming --file examples/subs.json --today 2026-03-01
 ```
 
 ```
-2026-02-28 | Netflix | 10.00
-Total: 10.00
+2026-03-05 | Domain | 12.00
+2026-03-12 | Music | 5.99
+2026-03-31 | Netflix | 10.00
+Total: 27.99
 ```
 
 ## The factory
@@ -31,11 +33,13 @@ A local .NET controller runs this loop:
 
 GitHub Actions repeats the checks on a clean machine.
 
-**Known limit:** a separate folder is not a full sandbox.
+**Known limit:** a separate folder with restricted tools is not a full sandbox.
 
 ## Documents
 
 - [Task card SUB-01](docs/task-card.md): requirements, limits and acceptance criteria
+- [Proof pack](docs/proof-pack.md): both verdicts, evidence and open gaps (in Ukrainian)
+- [Self-assessment](factory-assessment.md): 35 course principles (in Ukrainian)
 
 ## Requirements
 
