@@ -1,0 +1,17 @@
+[
+  { "id": "P01", "rule": "R1", "title": "Example from the task card", "today": "2026-02-01",
+    "input": [{ "name": "Netflix", "price": 10.00, "period": "monthly", "start": "2026-01-31" }],
+    "stdout": ["2026-02-28 | Netflix | 10.00", "Total: 10.00"], "exit": 0 },
+  { "id": "P02", "rule": "R1", "title": "Monthly in the middle of the month", "today": "2026-05-01",
+    "input": [{ "name": "Music", "price": 5.99, "period": "monthly", "start": "2026-01-15" }],
+    "stdout": ["2026-05-15 | Music | 5.99", "Total: 5.99"], "exit": 0 },
+  { "id": "P03", "rule": "R2", "title": "Yearly renewal", "today": "2026-09-01",
+    "input": [{ "name": "Domain", "price": 12, "period": "yearly", "start": "2024-09-20" }],
+    "stdout": ["2026-09-20 | Domain | 12.00", "Total: 12.00"], "exit": 0 },
+  { "id": "P04", "rule": "R5", "title": "Two subscriptions sorted by date", "today": "2026-05-01",
+    "input": [{ "name": "Late", "price": 3.50, "period": "monthly", "start": "2026-01-20" },
+              { "name": "Early", "price": 4.25, "period": "monthly", "start": "2026-01-10" }],
+    "stdout": ["2026-05-10 | Early | 4.25", "2026-05-20 | Late | 3.50", "Total: 7.75"], "exit": 0 },
+  { "id": "P05", "rule": "R6", "title": "Missing file", "today": "2026-05-01",
+    "missingFile": true, "stdout": [], "exit": 2 }
+]
