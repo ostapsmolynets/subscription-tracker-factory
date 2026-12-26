@@ -1,0 +1,19 @@
+{
+  "task": "SUB-01",
+  "model": "claude-sonnet-5-5",
+  "verdict": "ACCEPTED",
+  "startedUtc": "2026-12-26T22:12:44.0037249Z",
+  "attempts": [
+    {
+      "number": 1,
+      "verdict": "ACCEPTED",
+      "reason": "All stages passed",
+      "productSha": "008b362f7aca95bf92250b30d5ba6b0ae942197b4439fabc3dc42e661335e1a8",
+      "seconds": 36.6,
+      "costUsd": 0.10691960000000002,
+      "agentSaid": "I replaced the stub in `src/Program.cs` with an implementation of `subs upcoming --file <path> --today <date>` covering rules R1–R6. I couldn't build or run anything here, so none of it is compiled or tested.\n\nRenewal dates are always computed from the original `start` date, so a start on the 31st returns to the 31st after February. All bad input prints an error to stderr and exits with code 2."
+    }
+  ],
+  "totalCostUsd": 0.10691960000000002,
+  "next": "The code is in src/Subs, not committed. A human reviews it and decides."
+}

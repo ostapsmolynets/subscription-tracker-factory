@@ -1,0 +1,42 @@
+{
+  "task": "SUB-01",
+  "label": "agent-attempt-1",
+  "verdict": "ACCEPTED",
+  "reason": "All stages passed",
+  "productSha": "008b362f7aca95bf92250b30d5ba6b0ae942197b4439fabc3dc42e661335e1a8",
+  "checkerSha": "75cc6fa9eb4aa306fb16cc288b65a1978cd5b0f761e7a5b262da2f4fd7a41a5d",
+  "taskCardSha": "3760cb03f49b0abf8eee82076abb80caf0f93ad3e7470c434575197481a4bc99",
+  "baseCommit": "4ea361b1404a8cf287add4d352d4dba0efdfe3d2",
+  "startedUtc": "2026-12-26T22:13:20.6597279Z",
+  "stages": [
+    {
+      "name": "scope",
+      "status": "passed",
+      "seconds": 0,
+      "detail": "Only C# files differ",
+      "failures": null
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "seconds": 1.7,
+      "detail": "No errors or warnings",
+      "failures": null
+    },
+    {
+      "name": "public tests",
+      "status": "passed",
+      "seconds": 0.5,
+      "detail": "5/5 passed",
+      "failures": []
+    },
+    {
+      "name": "acceptance tests",
+      "status": "passed",
+      "seconds": 1.6,
+      "detail": "22/22 passed",
+      "failures": []
+    }
+  ],
+  "release": "Waiting for a human"
+}

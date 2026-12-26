@@ -1,0 +1,42 @@
+{
+  "task": "SUB-01",
+  "label": "product",
+  "verdict": "ACCEPTED",
+  "reason": "All stages passed",
+  "productSha": "a84d54b01a451438723324f28a93e0cbe547576196f20e1b854f987c1ac0488a",
+  "checkerSha": "75cc6fa9eb4aa306fb16cc288b65a1978cd5b0f761e7a5b262da2f4fd7a41a5d",
+  "taskCardSha": "3760cb03f49b0abf8eee82076abb80caf0f93ad3e7470c434575197481a4bc99",
+  "baseCommit": "4ea361b1404a8cf287add4d352d4dba0efdfe3d2",
+  "startedUtc": "2026-12-26T22:13:30.8838601Z",
+  "stages": [
+    {
+      "name": "scope",
+      "status": "passed",
+      "seconds": 0,
+      "detail": "Only C# files differ",
+      "failures": null
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "seconds": 2.1,
+      "detail": "No errors or warnings",
+      "failures": null
+    },
+    {
+      "name": "public tests",
+      "status": "passed",
+      "seconds": 0.5,
+      "detail": "5/5 passed",
+      "failures": []
+    },
+    {
+      "name": "acceptance tests",
+      "status": "passed",
+      "seconds": 2,
+      "detail": "22/22 passed",
+      "failures": []
+    }
+  ],
+  "release": "Waiting for a human"
+}
