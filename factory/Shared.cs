@@ -66,7 +66,7 @@ public static partial class Processes
     private static partial Regex SecretName();
 
     public static ProcessResult Run(string file, IEnumerable<string> args, string cwd, TimeSpan timeout,
-        string? stdin = null, bool hideSecrets = true)
+        string? stdin = null)
     {
         var info = new ProcessStartInfo(file, args)
         {
@@ -78,9 +78,9 @@ public static partial class Processes
             StandardErrorEncoding = Encoding.UTF8,
             StandardInputEncoding = new UTF8Encoding(false)
         };
-        if (hideSecrets)
-            foreach (var name in info.Environment.Keys.Where(k => SecretName().IsMatch(k)).ToList())
-                info.Environment.Remove(name);
+        // No child process gets secrets, including the agent. Its login comes from its own saved file.
+        foreach (var name in info.Environment.Keys.Where(k => SecretName().IsMatch(k)).ToList())
+            info.Environment.Remove(name);
 
         try
         {

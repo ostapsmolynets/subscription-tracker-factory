@@ -86,7 +86,7 @@ public sealed class AgentRun(string root, string model)
             "--tools", "Read,Edit,Write,Glob,Grep", "--permission-mode", "acceptEdits",
             "--model", model, "--max-budget-usd", BudgetUsd, "--output-format", "json"
         ];
-        var run = Processes.Run("claude", args, work, AttemptTimeout, prompt, hideSecrets: false);
+        var run = Processes.Run("claude", args, work, AttemptTimeout, prompt);
         if (run.TimedOut) return (null, "Stopped: the time limit was reached.");
 
         try
