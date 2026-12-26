@@ -1,50 +1,146 @@
 using System.Globalization;
 using System.Text.Json;
 
-// CONTROL VERSION WITH A PLANTED DEFECT. Not the product. See NextDate below.
+return Cli.Run(args);
 
-if (args is not ["upcoming", "--file", var path, "--today", var todayText])
-    return Fail("Usage: subs upcoming --file <path.json> --today <yyyy-MM-dd>");
-if (!TryDate(todayText, out var today)) return Fail("Invalid --today date.");
+internal sealed record Sub(string Name, decimal Price, bool Monthly, DateOnly Start);
 
-var renewals = new List<(DateOnly Date, string Name, decimal Price)>();
-try
+internal static class Cli
 {
-    using var json = JsonDocument.Parse(File.ReadAllText(path));
-    foreach (var item in json.RootElement.EnumerateArray())
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public static int Run(string[] args)
     {
-        var name = item.GetProperty("name").GetString();
-        var price = item.GetProperty("price").GetDecimal();
-        var period = item.GetProperty("period").GetString();
-        if (string.IsNullOrWhiteSpace(name)) return Fail("A subscription has no name.");
-        if (price < 0 || decimal.Round(price, 2) != price) return Fail($"Invalid price for {name}.");
-        if (period is not ("monthly" or "yearly")) return Fail($"Unknown period for {name}.");
-        if (!TryDate(item.GetProperty("start").GetString(), out var date)) return Fail($"Invalid start date for {name}.");
+        try
+        {
+            if (args.Length < 1 || args[0] != "upcoming")
+            {
+                throw new FormatException("usage: subs upcoming --file <path.json> --today <yyyy-MM-dd>");
+            }
 
-        for (; date <= today.AddDays(30); date = NextDate(date, period))
-            if (date >= today) renewals.Add((date, name, price));
+            string? file = null;
+            string? todayText = null;
+            for (int i = 1; i < args.Length; i++)
+            {
+                if (args[i] == "--file" && i + 1 < args.Length) { file = args[++i]; }
+                else if (args[i] == "--today" && i + 1 < args.Length) { todayText = args[++i]; }
+                else { throw new FormatException("bad arguments"); }
+            }
+            if (file is null || todayText is null)
+            {
+                throw new FormatException("--file and --today are required");
+            }
+
+            DateOnly today = ParseDate(todayText);
+            DateOnly end = today.AddDays(30);
+            List<Sub> subs = Load(file);
+
+            var rows = new List<(DateOnly Date, string Name, decimal Price)>();
+            foreach (Sub s in subs)
+            {
+                foreach (DateOnly d in Renewals(s, today, end))
+                {
+                    rows.Add((d, s.Name, s.Price));
+                }
+            }
+
+            rows.Sort((a, b) =>
+            {
+                int c = a.Date.CompareTo(b.Date);
+                return c != 0 ? c : string.CompareOrdinal(a.Name, b.Name);
+            });
+
+            var sb = new System.Text.StringBuilder();
+            decimal total = 0m;
+            foreach (var r in rows)
+            {
+                sb.Append(r.Date.ToString("yyyy-MM-dd", Inv)).Append(" | ").Append(r.Name)
+                  .Append(" | ").Append(r.Price.ToString("F2", Inv)).Append('\n');
+                total += r.Price;
+            }
+            sb.Append("Total: ").Append(total.ToString("F2", Inv)).Append('\n');
+            Console.Out.Write(sb.ToString());
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("error: " + ex.Message);
+            return 2;
+        }
     }
-}
-catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
-    or InvalidOperationException or KeyNotFoundException or FormatException)
-{
-    return Fail($"Cannot read subscriptions: {e.Message}");
-}
 
-foreach (var r in renewals.OrderBy(r => r.Date).ThenBy(r => r.Name, StringComparer.Ordinal))
-    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{r.Date:yyyy-MM-dd} | {r.Name} | {r.Price:0.00}"));
-Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Total: {renewals.Sum(r => r.Price):0.00}"));
-return 0;
+    private static DateOnly ParseDate(string text)
+    {
+        if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", Inv, DateTimeStyles.None, out DateOnly d))
+        {
+            throw new FormatException("invalid date: " + text);
+        }
+        return d;
+    }
 
-// DEFECT: steps from the previous renewal, so 31 January -> 28 February -> 28 March.
-static DateOnly NextDate(DateOnly previous, string period) =>
-    period == "monthly" ? previous.AddMonths(1) : previous.AddYears(1);
+    private static List<Sub> Load(string path)
+    {
+        string json = File.ReadAllText(path);
+        using JsonDocument doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new FormatException("root must be an array");
+        }
+        var list = new List<Sub>();
+        foreach (JsonElement e in doc.RootElement.EnumerateArray())
+        {
+            if (e.ValueKind != JsonValueKind.Object) { throw new FormatException("item must be an object"); }
 
-static bool TryDate(string? text, out DateOnly date) =>
-    DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+            if (!e.TryGetProperty("name", out JsonElement n) || n.ValueKind != JsonValueKind.String)
+            { throw new FormatException("invalid name"); }
+            string name = n.GetString() ?? "";
+            if (string.IsNullOrWhiteSpace(name)) { throw new FormatException("empty name"); }
 
-static int Fail(string message)
-{
-    Console.Error.WriteLine(message);
-    return 2;
+            if (!e.TryGetProperty("price", out JsonElement p) || p.ValueKind != JsonValueKind.Number
+                || !p.TryGetDecimal(out decimal price))
+            { throw new FormatException("invalid price"); }
+            if (price < 0m) { throw new FormatException("negative price"); }
+            if (decimal.Round(price, 2) != price) { throw new FormatException("too many decimals"); }
+
+            if (!e.TryGetProperty("period", out JsonElement pe) || pe.ValueKind != JsonValueKind.String)
+            { throw new FormatException("invalid period"); }
+            string period = pe.GetString() ?? "";
+            bool monthly;
+            if (period == "monthly") { monthly = true; }
+            else if (period == "yearly") { monthly = false; }
+            else { throw new FormatException("unknown period"); }
+
+            if (!e.TryGetProperty("start", out JsonElement st) || st.ValueKind != JsonValueKind.String)
+            { throw new FormatException("invalid start"); }
+            DateOnly start = ParseDate(st.GetString() ?? "");
+
+            list.Add(new Sub(name, price, monthly, start));
+        }
+        return list;
+    }
+
+    private static IEnumerable<DateOnly> Renewals(Sub s, DateOnly from, DateOnly to)
+    {
+        if (s.Monthly)
+        {
+            int startIdx = s.Start.Year * 12 + (s.Start.Month - 1);
+            int toIdx = to.Year * 12 + (to.Month - 1);
+            int day = s.Start.Day;
+            for (int idx = startIdx; idx <= toIdx; idx++)
+            {
+                int y = idx / 12, m = idx % 12 + 1;
+                day = Math.Min(day, DateTime.DaysInMonth(y, m));
+                var d = new DateOnly(y, m, day);
+                if (d >= s.Start && d >= from && d <= to) { yield return d; }
+            }
+        }
+        else
+        {
+            for (int y = Math.Max(s.Start.Year, from.Year - 1); y <= to.Year; y++)
+            {
+                var d = new DateOnly(y, s.Start.Month, Math.Min(s.Start.Day, DateTime.DaysInMonth(y, s.Start.Month)));
+                if (d >= s.Start && d >= from && d <= to) { yield return d; }
+            }
+        }
+    }
 }

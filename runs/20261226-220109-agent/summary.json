@@ -1,0 +1,19 @@
+{
+  "task": "SUB-01",
+  "model": "claude-sonnet-5-5",
+  "verdict": "ACCEPTED",
+  "startedUtc": "2026-12-26T22:01:09.5732592Z",
+  "attempts": [
+    {
+      "number": 1,
+      "verdict": "ACCEPTED",
+      "reason": "All stages passed",
+      "productSha": "a84d54b01a451438723324f28a93e0cbe547576196f20e1b854f987c1ac0488a",
+      "seconds": 23.1,
+      "costUsd": 0.0633425,
+      "agentSaid": "I implemented `subs upcoming --file <path.json> --today <yyyy-MM-dd>` in `src/Program.cs`, covering rules R1–R6. It counts monthly renewals from the original `start` day, so short months don't shift later dates. I couldn't build or run anything here, so none of it has been compiled or tested.\n\nAny error, such as a bad argument, missing file, invalid JSON or invalid field, prints a message to stderr and exits with code 2. Nothing is written to stdout in that case."
+    }
+  ],
+  "totalCostUsd": 0.0633425,
+  "next": "The code is in src/Subs, not committed. A human reviews it and decides."
+}
