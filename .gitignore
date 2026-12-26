@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Local settings and secrets
+.env
+.claude/settings.local.json
+
+# Manual stop switch for the factory
+/STOP
