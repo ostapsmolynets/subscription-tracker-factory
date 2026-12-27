@@ -1,0 +1,71 @@
+{
+  "task": "SUB-01",
+  "label": "agent-attempt-2",
+  "verdict": "REJECTED",
+  "reason": "public tests: 0/5 passed",
+  "productSha": "48cc1e3a21d03989b7937a948241c00b784a2a4923dd477c5389045908544fbc",
+  "checkerSha": "ac0686d66dc8f483e12610a69c871d685c23943aedc443e4b16ab3f9f12ae6b8",
+  "taskCardSha": "3760cb03f49b0abf8eee82076abb80caf0f93ad3e7470c434575197481a4bc99",
+  "baseCommit": "a23b731f886c3dcfdf2938c034f169059de537de",
+  "startedUtc": "2026-12-27T21:35:50.1562877Z",
+  "stages": [
+    {
+      "name": "scope",
+      "status": "passed",
+      "seconds": 0,
+      "detail": "Only C# files differ",
+      "failures": null
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "seconds": 1.6,
+      "detail": "No errors or warnings",
+      "failures": null
+    },
+    {
+      "name": "public tests",
+      "status": "failed",
+      "seconds": 0.3,
+      "detail": "0/5 passed",
+      "failures": [
+        {
+          "id": "P01",
+          "rule": "R1",
+          "title": "Example from the task card",
+          "expected": "exit 0, no error message, output:\n2026-02-28 | Netflix | 10.00\nTotal: 10.00",
+          "actual": "exit 1, error message, output:\n(nothing)"
+        },
+        {
+          "id": "P02",
+          "rule": "R1",
+          "title": "Monthly in the middle of the month",
+          "expected": "exit 0, no error message, output:\n2026-05-15 | Music | 5.99\nTotal: 5.99",
+          "actual": "exit 1, error message, output:\n(nothing)"
+        },
+        {
+          "id": "P03",
+          "rule": "R2",
+          "title": "Yearly renewal",
+          "expected": "exit 0, no error message, output:\n2026-09-20 | Domain | 12.00\nTotal: 12.00",
+          "actual": "exit 1, error message, output:\n(nothing)"
+        },
+        {
+          "id": "P04",
+          "rule": "R5",
+          "title": "Two subscriptions sorted by date",
+          "expected": "exit 0, no error message, output:\n2026-05-10 | Early | 4.25\n2026-05-20 | Late | 3.50\nTotal: 7.75",
+          "actual": "exit 1, error message, output:\n(nothing)"
+        },
+        {
+          "id": "P05",
+          "rule": "R6",
+          "title": "Missing file",
+          "expected": "exit 2, error message, output:\n(nothing)",
+          "actual": "exit 1, error message, output:\n(nothing)"
+        }
+      ]
+    }
+  ],
+  "release": "Waiting for a human"
+}

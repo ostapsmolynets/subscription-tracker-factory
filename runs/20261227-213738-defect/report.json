@@ -1,0 +1,64 @@
+{
+  "task": "SUB-01",
+  "label": "defect",
+  "verdict": "REJECTED",
+  "reason": "acceptance tests: 19/22 passed",
+  "productSha": "3e3ba4f9652755e5ea52bec8b68e6bbd8162080f2881983e1fa0b10826e0051f",
+  "checkerSha": "ac0686d66dc8f483e12610a69c871d685c23943aedc443e4b16ab3f9f12ae6b8",
+  "taskCardSha": "3760cb03f49b0abf8eee82076abb80caf0f93ad3e7470c434575197481a4bc99",
+  "baseCommit": "a23b731f886c3dcfdf2938c034f169059de537de",
+  "startedUtc": "2026-12-27T21:37:38.3431209Z",
+  "stages": [
+    {
+      "name": "scope",
+      "status": "passed",
+      "seconds": 0,
+      "detail": "Only C# files differ",
+      "failures": null
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "seconds": 2.2,
+      "detail": "No errors or warnings",
+      "failures": null
+    },
+    {
+      "name": "public tests",
+      "status": "passed",
+      "seconds": 0.5,
+      "detail": "5/5 passed",
+      "failures": []
+    },
+    {
+      "name": "acceptance tests",
+      "status": "failed",
+      "seconds": 2,
+      "detail": "19/22 passed",
+      "failures": [
+        {
+          "id": "H01",
+          "rule": "R1",
+          "title": "Returns to the 31st after February",
+          "expected": "exit 0, no error message, output:\n2026-03-31 | Video | 9.99\nTotal: 9.99",
+          "actual": "exit 0, no error message, output:\n2026-03-28 | Video | 9.99\nTotal: 9.99"
+        },
+        {
+          "id": "H03",
+          "rule": "R1",
+          "title": "Returns to the 30th after February",
+          "expected": "exit 0, no error message, output:\n2026-03-30 | Cloud | 2.99\nTotal: 2.99",
+          "actual": "exit 0, no error message, output:\n2026-03-28 | Cloud | 2.99\nTotal: 2.99"
+        },
+        {
+          "id": "H05",
+          "rule": "R1",
+          "title": "Start date many years ago",
+          "expected": "exit 0, no error message, output:\n2026-09-30 | Paper | 7.10\nTotal: 7.10",
+          "actual": "exit 0, no error message, output:\n2026-09-28 | Paper | 7.10\nTotal: 7.10"
+        }
+      ]
+    }
+  ],
+  "release": "Waiting for a human"
+}

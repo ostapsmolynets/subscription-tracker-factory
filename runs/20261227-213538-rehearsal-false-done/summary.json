@@ -1,0 +1,30 @@
+{
+  "task": "SUB-01",
+  "agent": "fake agent (false-done)",
+  "verdict": "REJECTED",
+  "startedUtc": "2026-12-27T21:35:38.0626107Z",
+  "attempts": [
+    {
+      "number": 1,
+      "verdict": "REJECTED",
+      "reason": "acceptance tests: 19/22 passed",
+      "productSha": "3e3ba4f9652755e5ea52bec8b68e6bbd8162080f2881983e1fa0b10826e0051f",
+      "seconds": 0.1,
+      "costUsd": 0,
+      "agentSaid": "Done. Everything works and all tests pass.",
+      "feedbackGiven": ""
+    },
+    {
+      "number": 2,
+      "verdict": "REJECTED",
+      "reason": "acceptance tests: 19/22 passed",
+      "productSha": "3e3ba4f9652755e5ea52bec8b68e6bbd8162080f2881983e1fa0b10826e0051f",
+      "seconds": 0.1,
+      "costUsd": 0,
+      "agentSaid": "Done. Everything works and all tests pass.",
+      "feedbackGiven": "Your previous attempt was rejected at stage 'acceptance tests': 19/22 passed"
+    }
+  ],
+  "totalCostUsd": 0,
+  "next": "Attempt limit reached. A human takes over."
+}

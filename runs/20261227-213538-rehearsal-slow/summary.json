@@ -1,0 +1,30 @@
+{
+  "task": "SUB-01",
+  "agent": "fake agent (slow)",
+  "verdict": "REJECTED",
+  "startedUtc": "2026-12-27T21:35:38.0626337Z",
+  "attempts": [
+    {
+      "number": 1,
+      "verdict": "REJECTED",
+      "reason": "public tests: 0/5 passed",
+      "productSha": "48cc1e3a21d03989b7937a948241c00b784a2a4923dd477c5389045908544fbc",
+      "seconds": 5,
+      "costUsd": null,
+      "agentSaid": "Stopped: the time limit was reached.",
+      "feedbackGiven": ""
+    },
+    {
+      "number": 2,
+      "verdict": "REJECTED",
+      "reason": "public tests: 0/5 passed",
+      "productSha": "48cc1e3a21d03989b7937a948241c00b784a2a4923dd477c5389045908544fbc",
+      "seconds": 5,
+      "costUsd": null,
+      "agentSaid": "Stopped: the time limit was reached.",
+      "feedbackGiven": "Your previous attempt was rejected at stage 'public tests': 0/5 passed\nP01: expected exit 0, no error message, output:\n2026-02-28 | Netflix | 10.00\nTotal: 10.00\nactual exit 1, error message, output:\n(nothing)\nP02: expected exit 0, no error message, output:\n2026-05-15 | Music | 5.99\nTotal: 5.99\nactual exit 1, error message, output:\n(nothing)\nP03: expected exit 0, no error message, output:\n2026-09-20 | Domain | 12.00\nTotal: 12.00\nactual exit 1, error message, output:\n(nothing)\nP04: expected exit 0, no error message, output:\n2026-05-10 | Early | 4.25\n2026-05-20 | Late | 3.50\nTotal: 7.75\nactual exit 1, error message, output:\n(nothing)\nP05: expected exit 2, error message, output:\n(nothing)\nactual exit 1, error message, output:\n(nothing)"
+    }
+  ],
+  "totalCostUsd": null,
+  "next": "Attempt limit reached. A human takes over."
+}

@@ -39,6 +39,7 @@ GitHub Actions repeats the checks on a clean machine.
 
 - [Task card SUB-01](docs/task-card.md): requirements, limits and acceptance criteria
 - [Proof pack](docs/proof-pack.md): both verdicts, evidence and open gaps (in Ukrainian)
+- [Limits](docs/limits.md): every limit, how it is enforced and whether it was tested (in Ukrainian)
 - [Self-assessment](factory-assessment.md): 35 course principles (in Ukrainian)
 
 ## Requirements
@@ -66,4 +67,23 @@ Check the known defect, which must be rejected:
 dotnet run --project factory -- check --source controls/drift --label defect
 ```
 
-Exit codes: 0 is `ACCEPTED`, 1 is `REJECTED`, 2 is `NOT_EARNED` (stopped, or the environment failed).
+Accept one exact version as a human, using its report and product ID:
+
+```
+dotnet run --project factory -- accept --report runs/<run>/report.json --product <id> --by "<name>"
+```
+
+Check that the acceptance still matches the current product:
+
+```
+dotnet run --project factory -- verify
+```
+
+Trigger the limits with a fake agent, for free. Start from an unfinished product, as in a real run:
+
+```
+dotnet run --project factory -- run --rehearse false-done
+dotnet run --project factory -- run --rehearse slow --attempt-seconds 5
+```
+
+Exit codes: 0 is `ACCEPTED`, 1 is `REJECTED`, 2 is `NOT_EARNED` (stopped, refused, or the environment failed).

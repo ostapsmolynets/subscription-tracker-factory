@@ -1,0 +1,20 @@
+{
+  "task": "SUB-01",
+  "agent": "claude-sonnet-5-5",
+  "verdict": "ACCEPTED",
+  "startedUtc": "2026-12-27T21:35:39.0371702Z",
+  "attempts": [
+    {
+      "number": 1,
+      "verdict": "ACCEPTED",
+      "reason": "All stages passed",
+      "productSha": "7a9f148a7865cfb42c704a13fc5e4869a2e025d5271617b2801678b3c522f4a5",
+      "seconds": 24.4,
+      "costUsd": 0.0658999,
+      "agentSaid": "I replaced the stub in `src/Program.cs` with an implementation of `subs upcoming` that covers rules R1–R6. I couldn't build or run anything here, so none of it has been compiled or tested, including the public cases.\n\nMonthly and yearly renewals are always calculated from the original `start` date, so a 31st start returns to the 31st after a short month. Bad input exits with code 2, writes the error to stderr and prints nothing to stdout.",
+      "feedbackGiven": ""
+    }
+  ],
+  "totalCostUsd": 0.0658999,
+  "next": "The code is in src/Subs, not committed. A human reviews it and decides."
+}
