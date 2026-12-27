@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace SoftwareFactory;
 
@@ -40,11 +41,22 @@ public sealed class Checker(string root)
         StopIfRequested();
         var approval = JsonSerializer.Deserialize<Approval>(
             File.ReadAllText(Path.Combine(root, "factory", "approval.json")), Json)!;
-        if (approval.TaskCardSha256 != Files.Hash(Path.Combine(root, "docs", "task-card.md")))
+        if (approval.TaskCardSha256 != TaskCardSha())
             throw new StopException("The task card changed after approval. A human must approve it again.");
 
         var changed = Git(["status", "--porcelain", "--untracked-files=all", "--", .. Protected]);
         if (changed != "") throw new StopException($"Protected files have uncommitted changes:\n{changed}");
+        RequireTestForEveryRule();
+    }
+
+    private void RequireTestForEveryRule()
+    {
+        var card = File.ReadAllText(Path.Combine(root, "docs", "task-card.md"));
+        var rules = Regex.Matches(card, @"^- \*\*(R\d+)\.", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+        if (rules.Count == 0) throw new StopException("The task card has no rules.");
+        var tested = LoadCases("acceptance").Select(c => c.Rule).ToHashSet();
+        var untested = rules.Where(r => !tested.Contains(r)).ToList();
+        if (untested.Count > 0) throw new StopException($"Rules without an acceptance test: {string.Join(", ", untested)}.");
     }
 
     public Verdict Check(string source, string label)
@@ -88,7 +100,7 @@ public sealed class Checker(string root)
             var accepted = last.Status == "passed" && stages.Count == steps.Length;
             return new Report("SUB-01", label, accepted ? Verdict.ACCEPTED : Verdict.REJECTED,
                 accepted ? "All stages passed" : $"{last.Name}: {last.Detail}",
-                productSha, CheckerSha(), Files.Hash(Path.Combine(root, "docs", "task-card.md")),
+                productSha, CheckerSha(), TaskCardSha(),
                 Git(["rev-parse", "HEAD"]), started, stages, "Waiting for a human");
         }
         finally
@@ -99,6 +111,10 @@ public sealed class Checker(string root)
 
     public string CheckerSha() => Files.HashAll(
         Files.List(Path.Combine(root, "factory")).Concat(Files.List(Path.Combine(root, "tests"))));
+
+    public string TaskCardSha() => Files.Hash(Path.Combine(root, "docs", "task-card.md"));
+
+    public string ProductSha() => Files.HashAll(Files.List(Path.Combine(root, "src", "Subs")));
 
     // A project file can run commands during the build, so only C# files may differ.
     private Stage Scope(string work)
@@ -132,9 +148,7 @@ public sealed class Checker(string root)
 
     private Stage Cases(string name, string folder, string work)
     {
-        var cases = JsonSerializer.Deserialize<List<TestCase>>(
-            File.ReadAllText(Path.Combine(root, "tests", folder, "cases.json")), Json)!;
-        if (cases.Count == 0) throw new StopException($"No cases in tests/{folder}.");
+        var cases = LoadCases(folder);
 
         var failures = new List<CaseFailure>();
         foreach (var test in cases)
@@ -156,6 +170,13 @@ public sealed class Checker(string root)
 
         var detail = $"{cases.Count - failures.Count}/{cases.Count} passed";
         return new Stage(name, failures.Count == 0 ? "passed" : "failed", 0, detail, failures);
+    }
+
+    private List<TestCase> LoadCases(string folder)
+    {
+        var cases = JsonSerializer.Deserialize<List<TestCase>>(
+            File.ReadAllText(Path.Combine(root, "tests", folder, "cases.json")), Json)!;
+        return cases.Count > 0 ? cases : throw new StopException($"No cases in tests/{folder}.");
     }
 
     private static string Describe(string stdout, int exit, bool hasError) =>

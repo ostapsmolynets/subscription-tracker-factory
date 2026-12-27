@@ -3,25 +3,28 @@ using System.Text.Json;
 namespace SoftwareFactory;
 
 /// <summary>Lets the agent write the product in a separate folder. Only the checker decides the outcome.</summary>
-public sealed class AgentRun(string root, string model)
+public sealed class AgentRun(string root, string model, string? rehearsal = null, int? attemptSeconds = null)
 {
     private const int MaxAttempts = 2;
     private const string BudgetUsd = "2";
-    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromMinutes(10);
+    private readonly TimeSpan _attemptTimeout = attemptSeconds is { } s ? TimeSpan.FromSeconds(s) : TimeSpan.FromMinutes(10);
+    private readonly string _agent = rehearsal == null ? model : $"fake agent ({rehearsal})";
 
     private sealed record Attempt(int Number, Verdict Verdict, string Reason, string ProductSha, double Seconds,
-        decimal? CostUsd, string AgentSaid);
+        decimal? CostUsd, string AgentSaid, string FeedbackGiven);
 
-    private sealed record Summary(string Task, string Model, Verdict Verdict, DateTime StartedUtc,
+    private sealed record Summary(string Task, string Agent, Verdict Verdict, DateTime StartedUtc,
         List<Attempt> Attempts, decimal? TotalCostUsd, string Next);
 
     public Verdict Execute()
     {
+        if (rehearsal != null && !FakeAgent.Modes.Contains(rehearsal))
+            throw new StopException($"--rehearse must be one of: {string.Join(", ", FakeAgent.Modes)}.");
         var checker = new Checker(root);
         checker.Preflight();
 
         var started = DateTime.UtcNow;
-        var runDir = Path.Combine(root, "runs", $"{started:yyyyMMdd-HHmmss}-agent");
+        var runDir = Path.Combine(root, "runs", $"{started:yyyyMMdd-HHmmss}-{(rehearsal == null ? "agent" : $"rehearsal-{rehearsal}")}");
         var product = Path.Combine(root, "src", "Subs");
         var work = Files.TempDir();
         var agentSource = Path.Combine(work, "src");
@@ -36,7 +39,7 @@ public sealed class AgentRun(string root, string model)
         for (var number = 1; number <= MaxAttempts; number++)
         {
             checker.StopIfRequested();
-            Console.WriteLine($"Attempt {number}/{MaxAttempts}: {model} is working in {work}");
+            Console.WriteLine($"Attempt {number}/{MaxAttempts}: {_agent} is working in {work}");
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var (cost, said) = AskAgent(work, feedback);
             var seconds = Math.Round(clock.Elapsed.TotalSeconds, 1);
@@ -46,9 +49,9 @@ public sealed class AgentRun(string root, string model)
             var report = checker.Evaluate(agentSource, $"agent-attempt-{number}");
             checker.Save(report, agentSource, attemptDir);
             checker.Print(report, attemptDir);
-            attempts.Add(new Attempt(number, report.Verdict, report.Reason, report.ProductSha, seconds, cost, said));
+            attempts.Add(new Attempt(number, report.Verdict, report.Reason, report.ProductSha, seconds, cost, said, feedback.Trim()));
 
-            if (report.Verdict == Verdict.ACCEPTED)
+            if (report.Verdict == Verdict.ACCEPTED && rehearsal == null)
             {
                 foreach (var (relative, file) in Files.List(product))
                     if (relative.EndsWith(".cs")) File.Delete(file);
@@ -64,7 +67,7 @@ public sealed class AgentRun(string root, string model)
             : "Attempt limit reached. A human takes over.";
         decimal? total = attempts.All(a => a.CostUsd != null) ? attempts.Sum(a => a.CostUsd) : null;
         File.WriteAllText(Path.Combine(runDir, "summary.json"), JsonSerializer.Serialize(
-            new Summary("SUB-01", model, verdict, started, attempts, total, next), Checker.Json) + "\n");
+            new Summary("SUB-01", _agent, verdict, started, attempts, total, next), Checker.Json) + "\n");
         Console.WriteLine($"\n{verdict} after {attempts.Count} attempt(s), cost: {(total is { } t ? $"${t:0.00}" : "unknown")}. {next}");
         return verdict;
     }
@@ -86,7 +89,10 @@ public sealed class AgentRun(string root, string model)
             "--tools", "Read,Edit,Write,Glob,Grep", "--permission-mode", "acceptEdits",
             "--model", model, "--max-budget-usd", BudgetUsd, "--output-format", "json"
         ];
-        var run = Processes.Run("claude", args, work, AttemptTimeout, prompt);
+        var run = rehearsal == null
+            ? Processes.Run("claude", args, work, _attemptTimeout, prompt)
+            : Processes.Run("dotnet", [typeof(AgentRun).Assembly.Location, "fake-agent", rehearsal,
+                Path.Combine(root, "controls", "drift", "Program.cs")], work, _attemptTimeout, prompt);
         if (run.TimedOut) return (null, "Stopped: the time limit was reached.");
 
         try

@@ -39,6 +39,14 @@ jobs:
       - name: The current product must be accepted
         run: dotnet run --project factory -- check --label ci-product
 
+      - name: The human acceptance, once given, must match this product
+        run: |
+          if [ -f acceptance.json ]; then
+            dotnet run --project factory -- verify
+          else
+            echo "Not accepted by a human yet."
+          fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
