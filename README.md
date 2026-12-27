@@ -2,7 +2,7 @@
 
 Homework for the Fwdays course [Developing Software Factories](https://koldovsky.github.io/2026-crash-course-software-factories/).
 
-**Status:** the agent wrote the product on its first attempt and the checker accepted it. The known defect is rejected by the same checker. Human acceptance is pending.
+**Status:** the agent wrote the product on its first attempt and the checker accepted it. The known defect is rejected by the same checker. A human accepted this exact version, see [acceptance.json](acceptance.json).
 
 ## The product
 

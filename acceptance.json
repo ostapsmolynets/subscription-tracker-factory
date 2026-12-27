@@ -1,0 +1,9 @@
+{
+  "task": "SUB-01",
+  "productSha": "a84d54b01a451438723324f28a93e0cbe547576196f20e1b854f987c1ac0488a",
+  "checkerSha": "ac0686d66dc8f483e12610a69c871d685c23943aedc443e4b16ab3f9f12ae6b8",
+  "report": "runs/20261227-213738-product/report.json",
+  "reportSha": "012525ee816582fba6c3fb9fad3c90b9251f3b74726b8aa3c39b42935488f14b",
+  "acceptedBy": "Ostap Smolynets",
+  "acceptedUtc": "2026-12-27T22:01:36.0696531Z"
+}
